@@ -1,16 +1,16 @@
-# HesabuDeskPro C# port — Windows build script
+# KaroSmart C# port — Windows build script
 # Requires .NET SDK 8.0.x (https://dotnet.microsoft.com/download/dotnet/8.0)
 
 $ErrorActionPreference = "Stop"
 
 Write-Host "1/4 Restoring packages..."
-dotnet restore HesabuDeskPro.sln
+dotnet restore KaroSmart.sln
 
 Write-Host "2/4 Building solution (Release)..."
-dotnet build HesabuDeskPro.sln -c Release --no-restore
+dotnet build KaroSmart.sln -c Release --no-restore
 
 Write-Host "3/4 Running unit tests..."
-dotnet test tests\HesabuDeskPro.Tests\Tests.csproj --no-build
+dotnet test tests\KaroSmart.Tests\Tests.csproj --no-build
 
 Write-Host "4/4 Starting WPF application..."
-dotnet run --project src\HesabuDeskPro.Wpf\Wpf.csproj --no-build
+dotnet run --project src\KaroSmart.Wpf\Wpf.csproj --no-build

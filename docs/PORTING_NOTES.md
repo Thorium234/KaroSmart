@@ -24,7 +24,7 @@
 
 | Java (original) | C# (this port) |
 |---|---|
-| `com.schaccs.repository.Database` | `Data.Database` |
+| `com.karosmart.repository.Database` | `Data.Database` |
 | `repository/migration/MigrationV*.java` | `Data.Migrations.SchemaMigrations` (ordered list with checksums) |
 | `repository/PersistenceService` (snapshot façade) | per-entity repositories (`UserAccountRepository`, `StudentRepository`, …) |
 | `service/auth/PasswordHasher` | `Core.Security.PasswordHasher` (`Rfc2898DeriveBytes`) |

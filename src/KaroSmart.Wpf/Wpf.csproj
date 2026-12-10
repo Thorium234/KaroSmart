@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>KaroSmart.Wpf</RootNamespace>
+    <AssemblyName>KaroSmart</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../KaroSmart.Core/Core.csproj" />
+    <ProjectReference Include="../KaroSmart.Data/Data.csproj" />
+    <ProjectReference Include="../KaroSmart.Services/Services.csproj" />
+  </ItemGroup>
+
+</Project>

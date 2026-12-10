@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>KaroSmart.Services</RootNamespace>
+    <AssemblyName>KaroSmart.Services</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../KaroSmart.Core/Core.csproj" />
+    <ProjectReference Include="../KaroSmart.Data/Data.csproj" />
+  </ItemGroup>
+
+</Project>

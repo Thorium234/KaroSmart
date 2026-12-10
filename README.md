@@ -1,10 +1,10 @@
-# HesabuDeskPro — C# / .NET Port (WPF + SQLite)
+# KaroSmart — C# / .NET (WPF + SQLite)
 
-A .NET 8 rewrite of the HesabuDeskPro school financial management system, replacing the
-original Java 25 / JavaFX implementation with a layered WPF application backed by
+A .NET 8 rewrite of the school financial management system: the reference
+implementation (Java 25 / JavaFX) was ported to a layered WPF application backed by
 SQLite (`Microsoft.Data.Sqlite`). It keeps the original accounting invariants:
 PBKDF2 password storage, balanced double-entry posting, keyed HMAC ledger chain,
-BigDecimal-equivalent `decimal` money handling, role guards, transactional receipts,
+`decimal` money handling (scale 2), role guards, transactional receipts,
 checksum-gated design, and integrity-checked backups.
 
 ## Requirements
@@ -16,27 +16,27 @@ checksum-gated design, and integrity-checked backups.
 ## Build, test, run
 
 ```powershell
-cd HesabuDeskPro-CSharp
+cd KaroSmart-CSharp
 dotnet restore
-dotnet build HesabuDeskPro.sln -c Release
-dotnet test tests\HesabuDeskPro.Tests\Tests.csproj
-dotnet run --project src\HesabuDeskPro.Wpf\Wpf.csproj
+dotnet build KaroSmart.sln -c Release
+dotnet test tests\KaroSmart.Tests\Tests.csproj
+dotnet run --project src\KaroSmart.Wpf\Wpf.csproj
 ```
 
 First launch creates the administrator account (username + password of at least
 12 characters). No default password exists. The database is created under
-`%APPDATA%\HesabuDeskPro\database\schaccs.db`; override with the
-`SCHACCS_DATA_DIR` environment variable (tests use a temp directory automatically).
+`%APPDATA%\KaroSmart\database\karosmart.db`; override with the
+`KAROSMART_DATA_DIR` environment variable (tests use a temp directory automatically).
 
 ## Solution layout
 
 | Project | Replaces (Java) | Responsibility |
 |---|---|---|
-| `src/HesabuDeskPro.Core` | `model/`, `enums/`, accounting value types | Enums, domain models, money, crypto primitives (no UI, no DB) |
-| `src/HesabuDeskPro.Data` | `repository/Database.java`, migrations, `repository/auth/UserAccountRepository` | SQLite connection, WAL pragmas, versioned migration runner, parameterized repositories |
-| `src/HesabuDeskPro.Services` | `service/**`, `accounting/**`, `util/RoleGuard`, backup/disaster recovery | Auth, double-entry engine, receipt allocation, students/fees, payroll, reports, backup, audit, CSV export |
-| `src/HesabuDeskPro.Wpf` | `ui/**` (JavaFX) | WPF shell: login, navigation, core screens, view models |
-| `tests/HesabuDeskPro.Tests` | `src/test/java/**` | xUnit coverage of crypto, accounting, allocation, payroll, money, roles, backup |
+| `src/KaroSmart.Core` | `model/`, `enums/`, accounting value types | Enums, domain models, money, crypto primitives (no UI, no DB) |
+| `src/KaroSmart.Data` | `repository/Database.java`, migrations, `repository/auth/UserAccountRepository` | SQLite connection, WAL pragmas, versioned migration runner, parameterized repositories |
+| `src/KaroSmart.Services` | `service/**`, `accounting/**`, `util/RoleGuard`, backup/disaster recovery | Auth, double-entry engine, receipt allocation, students/fees, payroll, reports, backup, audit, CSV export |
+| `src/KaroSmart.Wpf` | `ui/**` (JavaFX) | WPF shell: login, navigation, core screens, view models |
+| `tests/KaroSmart.Tests` | `src/test/java/**` | xUnit coverage of crypto, accounting, allocation, payroll, money, roles, backup |
 
 ## Ported domain modules
 
@@ -77,7 +77,7 @@ porting these screens; prioritization notes are in the porting document.
 
 ## Data migration note
 
-The original Java database (`schaccs.db`) uses the Java schema and migration
+The original Java database (`karosmart.db`) uses the Java schema and migration
 history; this port creates its own SQLite schema. A one-off importer can read the
 legacy `.db` file through the same SQLite provider and map rows into this schema
 (table map in `docs/PORTING_NOTES.md`).

@@ -1,83 +1,109 @@
-# KaroSmart — C# / .NET (WPF + SQLite)
+# KaroSmart — C# / .NET 8 (WPF + SQLite)
 
-A .NET 8 rewrite of the school financial management system: the reference
-implementation (Java 25 / JavaFX) was ported to a layered WPF application backed by
-SQLite (`Microsoft.Data.Sqlite`). It keeps the original accounting invariants:
-PBKDF2 password storage, balanced double-entry posting, keyed HMAC ledger chain,
-`decimal` money handling (scale 2), role guards, transactional receipts,
-checksum-gated design, and integrity-checked backups.
+A .NET 8 rewrite of the school financial management system. The reference implementation
+(Java 25 / JavaFX, 286 main files, 65 test files) was reviewed in
+[`docs/JAVA_SOURCE_REVIEW.md`](docs/JAVA_SOURCE_REVIEW.md) and ported to a layered WPF
+application backed by SQLite (`Microsoft.Data.Sqlite`). Accounting invariants were kept:
+PBKDF2 password storage, balanced double-entry posting, keyed HMAC ledger chain, `decimal`
+money handling (scale 2), role guards, transactional receipts, checksum-gated migrations,
+and integrity-checked backups.
 
-## Requirements
+## Requirements — what to download
 
-- Windows 10/11 x64 (WPF target; `net8.0-windows`)
-- .NET SDK 8.0.x (`dotnet --version`)
-- No Java and no SQL Server required; the database is a local SQLite file.
+| Requirement | Where to get it | Notes |
+|---|---|---|
+| Windows 10/11 x64 | — | WPF target `net8.0-windows`; the solution cannot build on Linux/macOS |
+| .NET SDK **8.0.x LTS** | https://dotnet.microsoft.com/download/dotnet/8.0 | Install the SDK (not just the Runtime). Verify with `dotnet --version` (prints `8.0.1xx`) |
+| .NET Desktop Runtime 8.0.x (optional) | same page, "Desktop Runtime" | Only needed if running a published `.exe` on a machine without the SDK |
+| SQLite engine | none — `Microsoft.Data.Sqlite` 8.0.10 | Restored automatically by `dotnet restore`; no separate database server, no Java, no SQL Server |
+
+NuGet packages restored automatically: `Microsoft.Data.Sqlite`, `xunit` 2.9.2,
+`Microsoft.NET.Test.Sdk` 17.12.0, `xunit.runner.visualstudio` 2.8.2.
+See [`docs/RUNNING.md`](docs/RUNNING.md) for setup, data folders, optional integrations and
+troubleshooting.
 
 ## Build, test, run
 
+From the repository root (folder containing `KaroSmart.sln`):
+
 ```powershell
-cd KaroSmart-CSharp
 dotnet restore
 dotnet build KaroSmart.sln -c Release
 dotnet test tests\KaroSmart.Tests\Tests.csproj
 dotnet run --project src\KaroSmart.Wpf\Wpf.csproj
 ```
 
-First launch creates the administrator account (username + password of at least
-12 characters). No default password exists. The database is created under
-`%APPDATA%\KaroSmart\database\karosmart.db`; override with the
-`KAROSMART_DATA_DIR` environment variable (tests use a temp directory automatically).
+Or use the helper scripts:
+
+```powershell
+.\build.ps1   # restore → build Release → tests → launch
+.\run.ps1     # build (if needed) → launch the WPF app
+```
+
+First launch opens the **Create administrator** screen: choose a username and a password of
+**at least 12 characters**. No default password exists. The database is created under
+`%APPDATA%\KaroSmart\database\karosmart.db`; override the folder with `KAROSMART_DATA_DIR`
+and strengthen credential encryption with `KAROSMART_MASTER_KEY` (tests use a temp directory
+automatically).
 
 ## Solution layout
 
 | Project | Replaces (Java) | Responsibility |
 |---|---|---|
-| `src/KaroSmart.Core` | `model/`, `enums/`, accounting value types | Enums, domain models, money, crypto primitives (no UI, no DB) |
-| `src/KaroSmart.Data` | `repository/Database.java`, migrations, `repository/auth/UserAccountRepository` | SQLite connection, WAL pragmas, versioned migration runner, parameterized repositories |
-| `src/KaroSmart.Services` | `service/**`, `accounting/**`, `util/RoleGuard`, backup/disaster recovery | Auth, double-entry engine, receipt allocation, students/fees, payroll, reports, backup, audit, CSV export |
-| `src/KaroSmart.Wpf` | `ui/**` (JavaFX) | WPF shell: login, navigation, core screens, view models |
-| `tests/KaroSmart.Tests` | `src/test/java/**` | xUnit coverage of crypto, accounting, allocation, payroll, money, roles, backup |
+| `src/KaroSmart.Core` | `model/`, `enums/`, value types | Enums, domain models, money, crypto primitives (no UI, no DB) |
+| `src/KaroSmart.Data` | `repository/Database.java`, migrations, repositories | SQLite connection (WAL), checksummed M1–M8 migrations, parameterized repositories |
+| `src/KaroSmart.Services` | `service/**`, `accounting/**`, `util/RoleGuard` | Auth, accounting, fees, vouchers, procurement, banking, payroll, calendar, import, SMS, sync, updates, audit |
+| `src/KaroSmart.Wpf` | `ui/**` (JavaFX) | WPF shell: login, navigation, screens, view models; composition root `AppServices` |
+| `tests/KaroSmart.Tests` | `src/test/java/**` (65 test files) | xUnit coverage of crypto, accounting, allocation, fees, vouchers, procurement, banking, calendar, recycle bin, payroll, backup |
 
 ## Ported domain modules
 
-- **Security & auth** — PBKDF2-HMAC-SHA256 (600,000 iterations, 16-byte salt,
-  constant-time compare), lockout after 5 failures / 15 minutes, per-user role
-  (ADMIN, PRINCIPAL, BURSAR, CLERK, VIEWER), last-admin protection, audit events.
-- **Accounting core** — balanced journal enforcement, restricted bank account
-  resolution, receipt allocation (advance → arrears → equal current-term split →
-  advance overflow), HMAC-SHA256 ledger hash chain with legacy SHA-256 fallback.
-- **Students & fees** — student registry, fee structures/voteheads, dynamic
-  balances (charges − payments), CSV import/export primitives.
-- **Receipts & payments** — payment capture, allocation lines, receipt numbering,
-  one-transaction posting to receipts, ledger and audit log.
-- **Payroll** — configurable statutory config (PAYE bands, SHIF 2.75%, AHL 1.5%,
-  tiered NSSF 6%), gross/net, journal posting with reversal support.
-- **Reports** — trial balance, cashbook/journal, fee balances, ageing; CSV export.
-- **Backup & recovery** — `VACUUM INTO` snapshots, `PRAGMA integrity_check` before
-  restore, stale WAL/SHM removal, role-guarded backup/restore.
-- **Remote credential encryption** — AES-GCM helper (`CredentialCrypto`) for
-  stored connection strings; env/master-key override supported.
+- **Security & auth** — PBKDF2-HMAC-SHA256 (600,000 iterations, 16-byte salt, constant-time
+  compare), lockout after 5 failures / 15 minutes, roles Admin / Principal / Bursar / Clerk /
+  Viewer, last-admin protection, audit events; role guards at every service write boundary.
+- **Accounting core** — balanced journal enforcement, receipt allocation (advance → arrears →
+  current-term split → advance overflow), keyed HMAC-SHA256 ledger hash chain with legacy
+  `v2:` verification fallback.
+- **Students & fees** — student registry, fee structures and voteheads, per-student fee ledger,
+  term balances, arrears/dues service, CSV student importer with validation report.
+- **Receipts & payments** — payment capture, allocation lines, receipt numbering, one
+  transaction posting to receipts, ledger and audit log; reversal supported.
+- **Payroll & employees** — employee master data, PAYE bands, SHIF 2.75%, AHL 1.5%, tiered
+  NSSF 6%, gross/net calculation, journal posting with reversal support.
+- **Vouchers & creditors** — payment voucher workflow Draft → PendingApproval → Approved →
+  Posted, invoices/LPOs/imprests, creditors and commitments, over-budget block before posting.
+- **Procurement** — suppliers, requests (Draft → Submitted → Approved/Rejected), tenders,
+  bids, evaluation scores, awards; contract records carried for the later contract screen.
+- **Banking** — bank statement CSV import, line matching to receipts, variance lock/block
+  reconciliation periods.
+- **Budgets & fiscal years** — budget lines per votehead, committed amount tracking, period
+  actuals.
+- **Academic calendar** — terms/events, rollover that closes past terms and promotes
+  Form N → Form N+1 by name pattern.
+- **Recycle bin** — soft-delete with JSON snapshot, restore, admin-only purge.
+- **Integrations** — LAN SMS gateway with AES-GCM stored credentials, local snapshot sync
+  (VACUUM INTO + integrity check), GitHub release metadata checker (no automatic download).
+- **Reports & backup** — trial balance / cashbook / fee balance / ageing summaries; integrity
+  checked backups and admin database reset.
 
-## Deferred / scaffolded modules (see `docs/PORTING_NOTES.md`)
+## Deferred modules (see `docs/PORTING_NOTES.md`)
 
-Procurement (tenders/contracts), bank reconciliation matching, SMS gateway,
-remote DB sync engine, auto-updater downloader, PDF rendering, academic calendar
-rollover, and recycle-bin lifecycle are present as clearly marked feature stubs
-with interfaces and test seams. The original Java code remains the reference for
-porting these screens; prioritization notes are in the porting document.
+PDF/XLSX report rendering (QuestPDF / ClosedXML), scanned-statement OCR, receipt print
+templates, payroll run UI editor, multi-year fee matrix visual editor, remote multi-DB sync
+transport, checksum-verified auto-updater downloader, asset register screen, clean-data
+review and mid-term enrollment screens. Interfaces and test seams are in place; recommended
+NuGet candidates and sequencing are listed in the porting document.
 
-## Security posture (carried over from the review of the Java source)
+## Documentation index
 
-- Roles are enforced **at the service boundary** (`RoleGuard`) for write methods,
-  including payroll posting and voucher operations (a gap in the Java source).
-- All SQL uses parameters; identifiers come from internal whitelists only.
-- Known limitation: the SQLite file and backups are plaintext at rest; optional
-  master-key database encryption is a documented P1 item. SMS gateway credentials
-  are not stored in this port (the stub does not persist them).
+- [`docs/RUNNING.md`](docs/RUNNING.md) — downloads, build/test/run, data folders, troubleshooting
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — layering, invariants, security design, layout
+- [`docs/MODULE_MAPPING.md`](docs/MODULE_MAPPING.md) — Java class → C# file coverage (I/P/D)
+- [`docs/PORTING_NOTES.md`](docs/PORTING_NOTES.md) — decisions, review-finding remediations, deferred library choices
+- [`docs/JAVA_SOURCE_REVIEW.md`](docs/JAVA_SOURCE_REVIEW.md) — severity-ranked review of the Java reference source
 
 ## Data migration note
 
-The original Java database (`karosmart.db`) uses the Java schema and migration
-history; this port creates its own SQLite schema. A one-off importer can read the
-legacy `.db` file through the same SQLite provider and map rows into this schema
-(table map in `docs/PORTING_NOTES.md`).
+The original Java database uses the Java schema and migration history; this port creates its
+own SQLite schema. A one-off importer can read the legacy `.db` file through the same SQLite
+provider and map rows into this schema (table map in `docs/PORTING_NOTES.md`).

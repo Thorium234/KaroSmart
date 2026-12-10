@@ -6,76 +6,110 @@
    .NET SDK alone and keeps view-model testing straightforward. WinUI 3 requires
    the Windows App SDK, packaged MSIX/self-contained deployment, and has weaker
    headless CI support; the XAML layout can be migrated later with minimal
-   view-model changes because UI logic lives in the `ViewModels` project folder.
-2. **Data: `Microsoft.Data.Sqlite` 8.x.** Same SQLite engine and SQL dialect as
-   `sqlite-jdbc`; `VACUUM INTO`, `PRAGMA integrity_check`, WAL and busy timeouts
-   map directly.
-3. **Money: `decimal` with scale 2, `MidpointRounding.AwayFromZero`** (the Java
-   code used `BigDecimal` + `HALF_UP`; AwayFromZero on positive currency amounts
-   matches the same cent behavior).
-4. **Architecture kept layered:** Core (no dependencies) → Data → Services →
-   WPF. The Java `store/**` in-memory singletons were replaced by repository
-   calls; services operate on the database inside explicit transactions, which
-   removes the Java snapshot-`saveAll()` god-class issue flagged in the review.
-5. **Tests: xUnit** instead of JUnit 5; core services are constructible without
-   the UI, mirroring `AuthenticatedTestSession` / temp-DB isolation.
+   view-model changes because UI logic lives in `ViewModels/`.
+2. **Data: `Microsoft.Data.Sqlite` 8.0.10.** Same SQLite engine and SQL dialect as
+   `sqlite-jdbc`; `VACUUM INTO`, `PRAGMA integrity_check`, WAL and busy timeouts map directly.
+3. **Money: `decimal` with scale 2, `MidpointRounding.AwayFromZero`** (the Java code used
+   `BigDecimal` + `HALF_UP`; AwayFromZero on positive currency amounts matches the cent behavior).
+4. **Layered architecture:** Core (no dependencies) → Data → Services → WPF. The Java `store/**`
+   in-memory singletons and the `PersistenceService` god façade were replaced by per-entity
+   repositories invoked from an explicit composition root (`AppServices`); every privileged
+   operation enters through a service that calls `RoleGuard` before touching a repository.
+5. **Tests: xUnit 2.9.2** instead of JUnit 5; services are constructible without the UI, with a
+   temp data directory per test class (`TestDb.Initialize` / `Dispose` cleanup).
+6. **Schema migrations:** M1–M8 checksummed and append-only in `SchemaMigrations.cs`; new changes
+   add a higher migration instead of editing existing SQL (addresses Java review M3).
 
-## Java → C# mapping
+## Java review findings and what this port changed
 
-| Java (original) | C# (this port) |
+| Finding (see `JAVA_SOURCE_REVIEW.md`) | Mitigation in this port |
 |---|---|
-| `com.karosmart.repository.Database` | `Data.Database` |
-| `repository/migration/MigrationV*.java` | `Data.Migrations.SchemaMigrations` (ordered list with checksums) |
-| `repository/PersistenceService` (snapshot façade) | per-entity repositories (`UserAccountRepository`, `StudentRepository`, …) |
-| `service/auth/PasswordHasher` | `Core.Security.PasswordHasher` (`Rfc2898DeriveBytes`) |
-| `util/IntegrityKey` | `Core.Security.IntegrityKey` (`HMACSHA256`) |
-| `util/CredentialCrypto` | `Core.Security.CredentialCrypto` (`AesGcm`) |
-| `util/RoleGuard` | `Services.RoleGuard` (static, reads `CurrentSession`) |
-| `accounting/DoubleEntryEngine` | `Services.Accounting.DoubleEntryEngine` |
-| `accounting/ReceiptAllocationEngine` | `Services.Accounting.ReceiptAllocationEngine` |
-| `service/payroll/PayrollCalculationEngine` | `Services.Payroll.PayrollCalculationEngine` |
-| `service/finance/BackupService` | `Services.BackupService` |
-| `ui/**` JavaFX views + `store/**` FX collections | `Wpf.Views` (XAML) + `Wpf.ViewModels` + observable collections |
-| `service/sync/SyncEngine` | `Services.Features.SyncEngineStub` (deferred) |
-| `service/sms/SmsGatewayClient` | `Services.Features.SmsGatewayStub` (deferred) |
-| `update/*` GitHub updater | `Services.Features.UpdateServiceStub`; fixes from review: parse the
-  published `checksums.txt` asset and compare per filename before download |
-| `service/procurement/*` | `Services.Features.ProcurementStub` (deferred) |
+| H1 updater skipped checksum verification | `UpdateCheckerService` reads only release metadata; future download stage must verify a published checksum file before launch (queued) |
+| H2 RoleGuard gaps on payroll/vouchers/procurement/banking | Each service method calls the matching `Require…` guard before writes; tests assert denial for Viewer |
+| H3 `PersistenceService` 3,355-line god class | Split into 17+ repositories and focused services |
+| H4 plaintext secrets and database-at-rest | Credentials encrypted AES-GCM; password hashing PBKDF2 600k iterations; DB-file-at-rest encryption queued (SQLCipher/`sqlite3_key`) |
+| H5 committed runtime artifacts | Repository ignores `bin/obj/*.db/backups`; no backup folders committed |
+| M2 unused DB drivers (Postgres/MySQL/MariaDB) | Removed; SQLite-only (remote sync deferred behind an interface) |
+| M9 JDK 25 toolchain | .NET 8 LTS SDK; deterministic `dotnet build` on Windows CI |
+
+## Java → C# mapping (expanded)
+
+| Java source | C# target |
+|---|---|
+| `repository/Database.java` | `Data/Database.cs` |
+| `repository/migration/MigrationV*.java` (33 files) | `Data/Migrations/SchemaMigrations.cs` (M1–M8 consolidated) |
+| `repository/PersistenceService.java` | per-entity repositories under `Data/Repositories/` |
+| `service/auth/PasswordHasher.java`, `AuthenticationService.java` | `Services/Auth/PasswordHasher.cs`, `AuthenticationService.cs` |
+| `util/RoleGuard.java` | `Services/RoleGuard.cs` |
+| `accounting/DoubleEntryEngine.java`, `ReceiptAllocationEngine.java` | `Services/Accounting/DoubleEntryEngine.cs`, `Services/Receipt/ReceiptAllocationEngine.cs` |
+| `service/fee/*` (calculation, allocation, arrears, templates) | `Services/Fees/FeeService.cs` |
+| `service/finance/BankReconciliationService.java`, `BankStatementImportService.java`, `BankStatementMatcher.java` | `Services/Banking/BankReconciliationService.cs` |
+| `service/finance/BudgetService.java`, `FiscalYearService.java`, `FinancialConstraintService.java` | `Services/Budget/BudgetService.cs` |
+| `service/procurement/*` (Supplier, Request, Tender, Bid, Award, Contract) | `Services/Procurement/*` |
+| `service/voucher/PaymentVoucherService.java` | `Services/Vouchers/VoucherService.cs` |
+| `service/payroll/PayrollService.java`, `PayrollCalculationEngine.java`, `EmployeeService.java` | `Services/Payroll/*` |
+| `service/school/AcademicCalendarService.java` | `Services/School/AcademicCalendarService.cs` |
+| `service/importer/StudentImportService.java` | `Services/Import/StudentImportService.cs` |
+| `service/sms/SmsGatewayClient.java` | `Services/Sms/SmsGatewayService.cs` |
+| `service/sync/SyncEngine.java` | `Services/Sync/SnapshotSyncService.cs` |
+| `service/setup/SystemResetService.java` | `Services/SystemResetService.cs` |
+| `update/*` | `Services/Updates/UpdateCheckerService.cs` (metadata only) |
+| `util/CredentialCrypto.java`, `IntegrityKey.java`, `NumberGenerator.java`, `CurrencyUtil.java` | `Core/Security/*`, `Core/Money/*` |
+| `ui/**` JavaFX views + `store/**` FX collections | `Wpf/Views` (XAML) + `Wpf/ViewModels` + observable collections |
 
 ## Schema map (legacy Java table → this port)
 
-`users` → `user_accounts`; `students` → `students`; `fee_structures(+_items)` →
-`fee_structures(+_items)`; `voteheads` → `voteheads`; `receipts(+_lines)` →
-`receipts(+_lines)`; `transactions` → `financial_transactions`; `ledger_entries` →
-`ledger_entries`; `payment_vouchers`, `lpos`, `invoices`, `imprests`,
-`commitments`, `creditors` → same names; `employees`, `payroll_runs`,
-`payroll_items`, `statutory_config` → same names; `audit_log` → `audit_log`;
-`school_settings` → `school_settings`.
+`users` → `user_accounts`; `students`, `receipts(+_lines)`, `voteheads` unchanged;
+`fee_structures(+_items)` unchanged; `transactions` → `financial_transactions`;
+`ledger_entries` unchanged; `payment_vouchers`, `lpos`, `invoices`, `imprests`,
+`commitments`, `creditors` unchanged; `employees`, `payroll_runs`, `payroll_items`,
+`statutory_config` unchanged; `audit_log` unchanged; new port tables: `fee_student_ledger`,
+`suppliers`, `procurement_requests`, `tenders`, `tender_bids`, `contracts`,
+`bank_statement_entries`, `reconciliation_periods`, `budget_lines`, `fiscal_years`,
+`school_terms`, `school_events`, `assets`, `recycle_bin`, `import_batches`.
 
 ## Feature coverage status
 
 | Module | Status |
 |---|---|
 | Auth, roles, lockout, audit security events | Ported with tests |
-| Double-entry engine, balanced journals, hash chain | Ported with tests |
-| Receipt allocation engine | Ported with tests |
-| Student registry, fee structures, balances | Ported (basic CRUD; advanced import review dialogs deferred) |
-| Receipt capture and numbering | Ported; CSV/PDF receipt printing deferred |
-| Payroll statutory engine, runs, reversal | Calculation ported with tests; full payroll UI deferred |
-| Trial balance / cashbook / ageing, CSV export | Ported |
+| Double-entry engine, balanced journals, keyed hash chain | Ported with tests |
+| Receipt allocation, reversal, numbering | Ported with tests |
+| Student registry, fee charging, dues/ledger | Ported with tests |
+| Fee structure list and charge rules | Core ported; visual multi-year matrix editor queued |
+| Receipt capture and numbering | Ported; print template deferred |
+| Payroll calculation, statutory bands, runs, reversal | Calculation ported with tests; full payroll run UI queued |
+| Employee master data | Ported with tests |
+| Procurement: requests, suppliers, tenders, bids, awards | Ported with tests; separate contract screen + accounting journals queued |
+| Vouchers: draft → approval → posting, creditors, commitments | Ported with tests |
+| Budget lines and period totals, voucher over-budget block | Ported; actuals import from bank queued |
+| Bank statements CSV import, matching, variance lock/block | Ported with tests; PDF/OCR parser queued |
+| Academic calendar, term rollover, form promotion | Ported with tests |
+| Recycle bin soft-delete / JSON snapshot restore / admin purge | Ported with tests |
+| Student CSV importer with validation report | Core ported; review grid UI queued |
+| LAN SMS gateway (AES-GCM credentials, JSON HTTP) | Core ported; inbound reply parser queued |
+| Local snapshot sync with integrity check | Ported; remote transport queued |
+| Release metadata check (no auto download) | Ported; checksum-verified downloader queued |
+| Trial balance / cashbook / ageing summaries | Core ported; file export queued |
 | Backup / restore with integrity check | Ported with tests |
-| Procurement, tenders, contracts | Stub |
-| Bank reconciliation / statement import | Stub |
-| SMS gateway | Stub (no persisted credentials) |
-| Remote sync (Postgres/MySQL/MariaDB) | Stub |
-| Auto-updater | Stub (checksum-file design noted) |
-| Academic calendar rollover, recycle bin, clean-data review | Stub/deferred |
-| PDF reports and receipts | Deferred (use CSV; PdfSharp/Q#Portable.Pdf later) |
+| Reports to PDF/XLSX, receipt print templates, OCR statements | Deferred (candidates below) |
+| Asset register UI, tender scoring worksheet, clean-data review | Deferred (tables/core ready where listed) |
+
+## Deferred implementation candidates (library choices)
+
+| Need | Recommended package | Notes |
+|---|---|---|
+| PDF reports, voucher/receipt printing | `QuestPDF` 2024.x | Layout-only engine; permissive community license; replaces `PdfExportService` + `PDFBox` |
+| Excel/CSV workbook exports | `ClosedXML` | Replaces Apache POI `poi-ooxml`; `SpreadsheetExportService` rows already modeled |
+| Scanned statement OCR | `PdfPig` (text extraction) + `TesseractOCR` .NET wrapper for images | Keep Java review M4: parse locally, never upload statements |
+| Database-at-rest encryption | `SQLitePCLRaw` bundle with `sqlite3_key` (SQLCipher) | Guard behind a setting; keep plaintext fallback for portable mode |
+| Auto-installer verification | `Octokit` for release assets; verify SHA-256 asset list before launch; never run installers without signature check | Mirrors Java review H1 remediation |
+| Packaging | `dotnet publish` single-file self-contained + Inno Setup (`iscc`) | Matches Java `jpackage` + Inno flow; Windows CI job |
 
 ## Build notes for CI
 
-- `dotnet test` runs on Linux runners too for Core/Data/Services/Tests; the WPF
-  project only builds on Windows (`net8.0-windows`). Split the CI matrix:
-  unit tests on ubuntu, packaging on windows-latest.
-- No committed backup trees, no binary secrets; `.gitignore` should exclude
-  `bin/`, `obj/`, `*.db`, `*.db-wal`, `*.db-shm`, `backups/`.
+- `.github/workflows/build.yml` runs on `windows-latest`: `dotnet restore` → `dotnet build -c Release`
+  → `dotnet test`. WPF projects cannot build on Linux runners (`net8.0-windows`); keep CI on Windows.
+- `.gitignore` excludes `bin/`, `obj/`, `*.db`, `*.db-wal`, `*.db-shm`, backups, and local key files.
+- No secrets are committed; the GitHub PAT used from a developer machine must never be stored in
+  `.git/config` — use an external credential helper or one-shot push URL.

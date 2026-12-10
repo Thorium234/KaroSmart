@@ -44,3 +44,27 @@ public sealed class FeeAllocation
         Applied = Currency.Money(applied);
     }
 }
+
+/// <summary>Per-student, per-votehead fee ledger row (port of model/student/StudentFeeLedger.java).</summary>
+public sealed class StudentFeeLedgerRow
+{
+    public long Id { get; set; }
+    public string StudentId { get; set; } = "";
+    public string VoteheadCode { get; set; } = "";
+    public string VoteheadName { get; set; } = "";
+    public string AcademicYear { get; set; } = "";
+    public string Term { get; set; } = "";
+    public decimal Charged { get; set; }
+    public decimal Paid { get; set; }
+    public decimal Outstanding => Currency.Money(Charged - Paid);
+}
+
+public sealed class StudentTermBalance
+{
+    public string StudentId { get; set; } = "";
+    public string AcademicYear { get; set; } = "";
+    public string Term { get; set; } = "";
+    public decimal Charged { get; set; }
+    public decimal Paid { get; set; }
+    public decimal Advance { get; set; }
+}

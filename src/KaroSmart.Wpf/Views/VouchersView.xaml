@@ -1,0 +1,54 @@
+<UserControl x:Class="KaroSmart.Wpf.Views.VouchersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabControl Grid.Row="0" Margin="0,0,0,8">
+            <TabItem Header="Creditors">
+                <WrapPanel Margin="6">
+                    <StackPanel Margin="4"><TextBlock Text="Name" /><TextBox Width="200" Text="{Binding CreditorName}" /></StackPanel>
+                    <StackPanel Margin="4"><TextBlock Text="Phone" /><TextBox Width="130" Text="{Binding CreditorPhone}" /></StackPanel>
+                    <Button Margin="4,22,4,0" Content="Add creditor" Command="{Binding AddCreditorCommand}" />
+                    <DataGrid Width="420" Margin="8,22,0,0" ItemsSource="{Binding Creditors}" Height="120" />
+                </WrapPanel>
+            </TabItem>
+            <TabItem Header="Commitments">
+                <WrapPanel Margin="6">
+                    <StackPanel Margin="4"><TextBlock Text="Creditor ID" /><TextBox Width="140" Text="{Binding CommitmentCreditorId}" /></StackPanel>
+                    <StackPanel Margin="4"><TextBlock Text="Votehead" /><TextBox Width="130" Text="{Binding CommitmentVotehead}" /></StackPanel>
+                    <StackPanel Margin="4"><TextBlock Text="Amount" /><TextBox Width="110" Text="{Binding CommitmentAmount}" /></StackPanel>
+                    <StackPanel Margin="4"><TextBlock Text="Description" /><TextBox Width="240" Text="{Binding CommitmentDescription}" /></StackPanel>
+                    <Button Margin="4,22,4,0" Content="Record commitment" Command="{Binding AddCommitmentCommand}" />
+                    <DataGrid Width="480" Margin="8,22,0,0" ItemsSource="{Binding Commitments}" Height="120" />
+                </WrapPanel>
+            </TabItem>
+        </TabControl>
+
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <WrapPanel Grid.Row="0">
+                <StackPanel Margin="4"><TextBlock Text="Payee" /><TextBox Width="180" Text="{Binding Payee}" /></StackPanel>
+                <StackPanel Margin="4"><TextBlock Text="Votehead code" /><TextBox Width="130" Text="{Binding VoteheadCode}" /></StackPanel>
+                <StackPanel Margin="4"><TextBlock Text="Amount" /><TextBox Width="110" Text="{Binding VoucherAmount}" /></StackPanel>
+                <StackPanel Margin="4"><TextBlock Text="Description" /><TextBox Width="240" Text="{Binding VoucherDescription}" /></StackPanel>
+                <Button Margin="4,22,4,0" Content="New draft" Command="{Binding CreateCommand}" />
+                <Button Margin="4,22,4,0" Content="Submit" Command="{Binding SubmitCommand}" />
+                <Button Margin="4,22,4,0" Content="Approve" Command="{Binding ApproveCommand}" />
+                <Button Margin="4,22,4,0" Content="Reject" Command="{Binding RejectCommand}" />
+                <Button Margin="4,22,4,0" Content="Post" Command="{Binding PostCommand}" />
+                <Button Margin="4,22,4,0" Content="Refresh" Command="{Binding LoadCommand}" />
+            </WrapPanel>
+            <DataGrid Grid.Row="1" Margin="0,8,0,0" ItemsSource="{Binding Vouchers}" SelectedItem="{Binding SelectedVoucher}" />
+        </Grid>
+
+        <TextBlock Grid.Row="2" Margin="0,8,0,0" Text="{Binding Status}" Foreground="#444" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,41 @@
+<UserControl x:Class="KaroSmart.Wpf.Views.IntegrationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="8">
+            <TextBlock Text="SMS gateway (Android Local Server app on the same network)" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <WrapPanel>
+                <StackPanel Margin="4"><TextBlock Text="Host (IP)" /><TextBox Width="180" Text="{Binding SmsHost}" /></StackPanel>
+                <StackPanel Margin="4"><TextBlock Text="Port" /><TextBox Width="80" Text="{Binding SmsPort}" /></StackPanel>
+                <StackPanel Margin="4"><TextBlock Text="Username" /><TextBox Width="120" Text="{Binding SmsUser}" /></StackPanel>
+                <StackPanel Margin="4"><TextBlock Text="Password (encrypted)" /><PasswordBox x:Name="SmsPasswordBox" Width="160" /></StackPanel>
+                <Button Margin="4,22,4,0" Content="Save settings" Click="OnSaveSms" />
+                <Button Margin="4,22,4,0" Content="Test connection" Command="{Binding TestSmsCommand}" />
+            </WrapPanel>
+
+            <Separator Margin="0,10" />
+            <TextBlock Text="Updates" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <StackPanel Orientation="Horizontal">
+                <TextBlock VerticalAlignment="Center" Margin="4">Current build: <Run Text="{Binding UpdateCurrent}" /></TextBlock>
+                <TextBlock VerticalAlignment="Center" Margin="12,4">Latest release: <Run Text="{Binding UpdateLatest}" /></TextBlock>
+                <Button Margin="12,4,4,4" Content="Check GitHub releases" Command="{Binding CheckUpdateCommand}" />
+            </StackPanel>
+            <TextBlock Margin="4" Text="{Binding UpdateUrl}" Foreground="Gray" />
+
+            <Separator Margin="0,10" />
+            <TextBlock Text="Backup and local snapshot sync" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <WrapPanel>
+                <StackPanel Margin="4"><TextBlock Text="Backup folder" /><TextBox Width="300" Text="{Binding SnapshotFolder}" /></StackPanel>
+                <Button Margin="4,22,4,0" Content="Export snapshot" Command="{Binding ExportSnapshotCommand}" />
+                <StackPanel Margin="4"><TextBlock Text="Backup file to restore" /><TextBox Width="300" Text="{Binding ImportPath}" /></StackPanel>
+                <Button Margin="4,22,4,0" Content="Restore snapshot" Command="{Binding ImportSnapshotCommand}" />
+            </WrapPanel>
+
+            <Separator Margin="0,10" />
+            <TextBlock Text="Administration" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+            <Button HorizontalAlignment="Left" Content="Clear transactional data (keep accounts and configuration)" Command="{Binding ResetDataCommand}" />
+
+            <TextBlock Margin="4,10,0,0" Text="{Binding Status}" Foreground="#444" TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,89 @@
+<UserControl x:Class="KaroSmart.Wpf.Views.ProcurementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabControl Grid.Row="0">
+            <TabItem Header="Suppliers">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel Grid.Row="0">
+                        <StackPanel Margin="4"><TextBlock Text="Name" /><TextBox Width="200" Text="{Binding SupplierName}" /></StackPanel>
+                        <StackPanel Margin="4"><TextBlock Text="Phone" /><TextBox Width="130" Text="{Binding SupplierPhone}" /></StackPanel>
+                        <Button Margin="4,22,4,0" Content="Add supplier" Command="{Binding AddSupplierCommand}" />
+                    </WrapPanel>
+                    <DataGrid Grid.Row="1" Margin="0,8,0,0" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" />
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Requests">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel Grid.Row="0">
+                        <StackPanel Margin="4"><TextBlock Text="Description" /><TextBox Width="260" Text="{Binding RequestDescription}" /></StackPanel>
+                        <StackPanel Margin="4"><TextBlock Text="Estimated cost" /><TextBox Width="110" Text="{Binding RequestCost}" /></StackPanel>
+                        <StackPanel Margin="4"><TextBlock Text="Requested by" /><TextBox Width="130" Text="{Binding RequestedBy}" /></StackPanel>
+                        <Button Margin="4,22,4,0" Content="Create draft" Command="{Binding CreateRequestCommand}" />
+                        <Button Margin="4,22,4,0" Content="Submit" Command="{Binding SubmitRequestCommand}" />
+                        <Button Margin="4,22,4,0" Content="Approve" Command="{Binding ApproveRequestCommand}" />
+                    </WrapPanel>
+                    <DataGrid Grid.Row="1" Margin="0,8,0,0" ItemsSource="{Binding Requests}" SelectedItem="{Binding SelectedRequest}" />
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Tenders & Bids">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel Grid.Row="0">
+                        <StackPanel Margin="4"><TextBlock Text="Title" /><TextBox Width="220" Text="{Binding TenderTitle}" /></StackPanel>
+                        <StackPanel Margin="4"><TextBlock Text="Closing date (yyyy-MM-dd)" /><TextBox Width="150" Text="{Binding TenderClosing}" /></StackPanel>
+                        <Button Margin="4,22,4,0" Content="Create tender" Command="{Binding CreateTenderCommand}" />
+                        <Button Margin="4,22,4,0" Content="Publish" Command="{Binding PublishTenderCommand}" />
+                        <Button Margin="4,22,4,0" Content="Close" Command="{Binding CloseTenderCommand}" />
+                        <StackPanel Margin="4"><TextBlock Text="Bid supplier ID" /><TextBox Width="140" Text="{Binding BidSupplierId}" /></StackPanel>
+                        <StackPanel Margin="4"><TextBlock Text="Bid amount" /><TextBox Width="110" Text="{Binding BidAmount}" /></StackPanel>
+                        <Button Margin="4,22,4,0" Content="Submit bid" Command="{Binding SubmitBidCommand}" />
+                        <Button Margin="4,22,4,0" Content="Award selected bid" Command="{Binding AwardBidCommand}" />
+                    </WrapPanel>
+                    <Grid Grid.Row="1" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <DataGrid Grid.Column="0" ItemsSource="{Binding Tenders}" SelectedItem="{Binding SelectedTender}" />
+                        <DataGrid Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Bids}" SelectedItem="{Binding SelectedBid}" />
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Contracts">
+                <Grid Margin="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal">
+                        <Button Content="Activate selected" Command="{Binding ActivateContractCommand}" />
+                        <Button Content="Complete selected" Command="{Binding CompleteContractCommand}" />
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" Margin="0,8,0,0" ItemsSource="{Binding Contracts}" SelectedItem="{Binding SelectedContract}" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <TextBlock Grid.Row="1" Margin="0,8,0,0" Text="{Binding Status}" Foreground="#444" />
+    </Grid>
+</UserControl>

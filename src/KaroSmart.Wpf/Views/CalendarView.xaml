@@ -1,0 +1,38 @@
+<UserControl x:Class="KaroSmart.Wpf.Views.CalendarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <WrapPanel Grid.Row="0">
+            <StackPanel Margin="4"><TextBlock Text="Term (Term1/2/3)" /><TextBox Width="130" Text="{Binding Term}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="Start (yyyy-MM-dd)" /><TextBox Width="140" Text="{Binding StartDate}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="End (yyyy-MM-dd)" /><TextBox Width="140" Text="{Binding EndDate}" /></StackPanel>
+            <Button Margin="4,22,4,0" Content="Add term period" Command="{Binding AddPeriodCommand}" />
+            <Button Margin="4,22,4,0" Content="Run end-of-term rollover" Command="{Binding RolloverCommand}" />
+        </WrapPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,8,0,0">
+            <StackPanel Margin="4"><TextBlock Text="Event title" /><TextBox Width="220" Text="{Binding EventTitle}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="Date" /><TextBox Width="140" Text="{Binding EventDate}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="Category" /><TextBox Width="110" Text="{Binding EventCategory}" /></StackPanel>
+            <Button Margin="4,22,4,0" Content="Add event" Command="{Binding AddEventCommand}" />
+        </WrapPanel>
+
+        <Grid Grid.Row="2" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <DataGrid Grid.Column="0" ItemsSource="{Binding Terms}" />
+            <DataGrid Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Events}" />
+        </Grid>
+
+        <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{Binding Status}" Foreground="#444" />
+    </Grid>
+</UserControl>

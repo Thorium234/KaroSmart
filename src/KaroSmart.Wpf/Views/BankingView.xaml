@@ -1,0 +1,32 @@
+<UserControl x:Class="KaroSmart.Wpf.Views.BankingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <WrapPanel Grid.Row="0">
+            <StackPanel Margin="4"><TextBlock Text="CSV statement path" /><TextBox Width="320" Text="{Binding CsvPath}" /></StackPanel>
+            <Button Margin="4,22,4,0" Content="Import CSV" Command="{Binding ImportCommand}" />
+            <Button Margin="4,22,4,0" Content="Match selected to receipt" Command="{Binding MatchCommand}" />
+            <Button Margin="4,22,4,0" Content="Refresh" Command="{Binding LoadCommand}" />
+        </WrapPanel>
+
+        <DataGrid Grid.Row="1" Margin="0,8,0,0" ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}" />
+
+        <WrapPanel Grid.Row="2" Margin="0,8,0,0">
+            <StackPanel Margin="4"><TextBlock Text="Period label (yyyy-MM)" /><TextBox Width="140" Text="{Binding PeriodLabel}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="Statement balance" /><TextBox Width="130" Text="{Binding StatementBalance}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="Book balance" /><TextBox Width="130" Text="{Binding BookBalance}" IsReadOnly="True" /></StackPanel>
+            <Button Margin="4,22,4,0" Content="Lock reconciliation" Command="{Binding LockCommand}" />
+        </WrapPanel>
+
+        <DataGrid Grid.Row="3" Margin="0,8,0,0" ItemsSource="{Binding Reconciliations}" MaxHeight="160" />
+        <TextBlock Grid.Row="4" Margin="0,4" Text="{Binding Status}" Foreground="#444" />
+    </Grid>
+</UserControl>

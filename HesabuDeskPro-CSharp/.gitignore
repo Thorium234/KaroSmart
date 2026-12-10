@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+*.user
+
+# Databases and backups (never commit)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+backups/
+exports/
+
+# Secrets
+*.key
+.env
+.env.*
+
+# IDE
+.idea/
+.vs/
+.vscode/
+*.iml

@@ -1,0 +1,33 @@
+<UserControl x:Class="HesabuDeskPro.Wpf.Views.PayrollView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+            <StackPanel Margin="4"><TextBlock Text="Emp no" /><TextBox Width="90" Text="{Binding EmpNumber}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="Name" /><TextBox Width="180" Text="{Binding EmpName}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="Designation" /><TextBox Width="140" Text="{Binding EmpDesignation}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="Basic salary" /><TextBox Width="110" Text="{Binding EmpSalary}" /></StackPanel>
+            <Button Margin="4,18,0,0" Content="Add employee" Command="{Binding AddEmployeeCommand}" />
+        </WrapPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <StackPanel Margin="4"><TextBlock Text="Month (1-12)" /><TextBox Width="70" Text="{Binding MonthText}" /></StackPanel>
+            <StackPanel Margin="4"><TextBlock Text="Year" /><TextBox Width="80" Text="{Binding YearText}" /></StackPanel>
+            <Button Margin="4,18,0,0" Content="Generate run" Command="{Binding GenerateCommand}" />
+            <Button Margin="4,18,0,0" Content="Approve" Command="{Binding ApproveCommand}" />
+            <Button Margin="4,18,0,0" Content="Post to ledger" Command="{Binding PostCommand}" />
+            <Button Margin="4,18,0,0" Content="Reverse" Command="{Binding ReverseCommand}" />
+            <Button Margin="4,18,0,0" Content="Refresh" Command="{Binding RefreshCommand}" />
+        </WrapPanel>
+
+        <DataGrid Grid.Row="2" Margin="0,8,0,0" ItemsSource="{Binding Runs}" SelectedItem="{Binding SelectedRun}" MinHeight="220" />
+        <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{Binding Status}" TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

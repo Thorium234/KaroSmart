@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>HesabuDeskPro.Services</RootNamespace>
+    <AssemblyName>HesabuDeskPro.Services</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../HesabuDeskPro.Core/Core.csproj" />
+    <ProjectReference Include="../HesabuDeskPro.Data/Data.csproj" />
+  </ItemGroup>
+
+</Project>

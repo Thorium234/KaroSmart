@@ -1,13 +1,43 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <SolidColorBrush x:Key="PrimaryBrush" Color="#1F4E79" />
     <SolidColorBrush x:Key="AccentBrush" Color="#2E86AB" />
     <SolidColorBrush x:Key="BackgroundBrush" Color="#F4F6F8" />
+    <SolidColorBrush x:Key="CardBlueBrush" Color="#E8F1FB" />
+    <SolidColorBrush x:Key="CardGreenBrush" Color="#E9F7EF" />
+    <SolidColorBrush x:Key="CardAmberBrush" Color="#FEF5E7" />
+    <SolidColorBrush x:Key="CardPurpleBrush" Color="#F1EBFA" />
+
     <Style TargetType="Button">
         <Setter Property="Padding" Value="10,5" />
         <Setter Property="Margin" Value="4" />
         <Setter Property="MinWidth" Value="90" />
     </Style>
+
+    <!-- Word-processor ribbon button: flat, wide, grouped in the top plane -->
+    <Style x:Key="RibbonButton" TargetType="Button">
+        <Setter Property="Width" Value="96" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#243441" />
+        <Setter Property="Background" Value="#F4F7FA" />
+        <Setter Property="BorderBrush" Value="#C9D4DE" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Margin" Value="3,2" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ToolTip" Value="{Binding Path=Content, RelativeSource={RelativeSource Self}}" />
+    </Style>
+
+    <Style TargetType="GroupBox">
+        <Setter Property="BorderBrush" Value="#D7DEE6" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="Margin" Value="4,2" />
+        <Setter Property="Foreground" Value="#5A6B7B" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+
     <Style TargetType="DataGrid">
         <Setter Property="AutoGenerateColumns" Value="True" />
         <Setter Property="IsReadOnly" Value="True" />

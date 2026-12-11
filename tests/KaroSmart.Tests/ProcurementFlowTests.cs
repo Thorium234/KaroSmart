@@ -1,6 +1,7 @@
 using KaroSmart.Core.Enums;
 using KaroSmart.Core.Models;
 using KaroSmart.Data.Repositories;
+using KaroSmart.Services;
 using KaroSmart.Services.Procurement;
 using Xunit;
 

@@ -23,7 +23,7 @@ public sealed class EmployeesViewModel : ViewModelBase
     public ObservableCollection<Employee> Employees { get; }
     public ICommand LoadCommand { get; }
     public ICommand SaveCommand { get; }
-    public ICommand DeleteCommand { get; }
+    public RelayCommand DeleteCommand { get; }
 
     public string Number { get => _number; set => SetField(ref _number, value); }
     public string Name { get => _name; set => SetField(ref _name, value); }

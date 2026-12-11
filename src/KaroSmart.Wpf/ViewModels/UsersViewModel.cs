@@ -28,9 +28,9 @@ public sealed class UsersViewModel : ViewModelBase
     public List<string> Roles { get; }
     public ICommand RefreshCommand { get; }
     public ICommand CreateCommand { get; }
-    public ICommand ResetCommand { get; }
-    public ICommand DisableCommand { get; }
-    public ICommand DeleteCommand { get; }
+    public RelayCommand ResetCommand { get; }
+    public RelayCommand DisableCommand { get; }
+    public RelayCommand DeleteCommand { get; }
 
     public string Username { get => _username; set => SetField(ref _username, value); }
     public string DisplayName { get => _displayName; set => SetField(ref _displayName, value); }

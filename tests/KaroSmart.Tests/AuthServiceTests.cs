@@ -20,8 +20,8 @@ public class AuthServiceTests : IDisposable
     [Fact]
     public void InitialAdminCanBeCreatedAndAuthenticated()
     {
-        Assert.True(_auth.CreateInitialAdmin("admin", "Main Admin", "admin-password-123".ToCharArray()));
-        var result = _auth.Authenticate("admin", "admin-password-123".ToCharArray());
+        Assert.True(_auth.CreateInitialAdmin("admin", "Main Admin", "strong-password-123".ToCharArray()));
+        var result = _auth.Authenticate("admin", "strong-password-123".ToCharArray());
         Assert.True(result.Success);
         Assert.Equal(UserRole.Admin, result.User!.Role);
     }
@@ -37,7 +37,7 @@ public class AuthServiceTests : IDisposable
     [Fact]
     public void AccountLocksAfterFiveFailedAttempts()
     {
-        _auth.CreateInitialAdmin("admin", "Main Admin", "admin-password-123".ToCharArray());
+        _auth.CreateInitialAdmin("admin", "Main Admin", "strong-password-123".ToCharArray());
         AuthResult? last = null;
         for (var i = 0; i < AuthService.MaxFailedAttempts; i++)
             last = _auth.Authenticate("admin", "wrong-password-99".ToCharArray());
@@ -49,7 +49,7 @@ public class AuthServiceTests : IDisposable
     [Fact]
     public void LastAdminCannotBeDeleted()
     {
-        _auth.CreateInitialAdmin("admin", "Main Admin", "admin-password-123".ToCharArray());
+        _auth.CreateInitialAdmin("admin", "Main Admin", "strong-password-123".ToCharArray());
         CurrentSession.SignIn("admin", "Main Admin", UserRole.Admin);
         try
         {

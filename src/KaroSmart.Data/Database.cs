@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using KaroSmart.Core.Security;
+using KaroSmart.Data.Migrations;
 using Microsoft.Data.Sqlite;
 
 namespace KaroSmart.Data;

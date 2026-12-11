@@ -78,5 +78,5 @@ public sealed class ContractRepository
             });
         }
         return list;
-    }
+    });
 }

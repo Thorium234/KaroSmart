@@ -24,7 +24,7 @@ public sealed class StudentsViewModel : ViewModelBase
     public ObservableCollection<Student> Students { get; } = new();
     public ICommand LoadCommand { get; }
     public ICommand AddCommand { get; }
-    public ICommand DeleteCommand { get; }
+    public RelayCommand DeleteCommand { get; }
 
     public string AdmNo { get => _admNo; set => SetField(ref _admNo, value); }
     public string FullName { get => _fullName; set => SetField(ref _fullName, value); }

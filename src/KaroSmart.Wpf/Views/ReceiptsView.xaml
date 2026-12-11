@@ -1,7 +1,10 @@
 <UserControl x:Class="KaroSmart.Wpf.Views.ReceiptsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="8">
+    <ScrollViewer Padding="0" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="12">
+        <TextBlock Text="Fee receipts" FontSize="18" FontWeight="SemiBold" Foreground="#1F3244" Margin="0,0,0,8" />
+    <Grid Margin="0,0,8,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -24,4 +27,6 @@
         <DataGrid Grid.Row="2" Margin="0,8,0,0" ItemsSource="{Binding Receipts}" MinHeight="320" />
         <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{Binding Status}" Foreground="#1F4E79" TextWrapping="Wrap" />
     </Grid>
+    </StackPanel>
+</ScrollViewer>
 </UserControl>

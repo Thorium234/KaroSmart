@@ -53,7 +53,7 @@ automatically).
 | `src/KaroSmart.Core` | `model/`, `enums/`, value types | Enums, domain models, money, crypto primitives (no UI, no DB) |
 | `src/KaroSmart.Data` | `repository/Database.java`, migrations, repositories | SQLite connection (WAL), checksummed M1–M8 migrations, parameterized repositories |
 | `src/KaroSmart.Services` | `service/**`, `accounting/**`, `util/RoleGuard` | Auth, accounting, fees, vouchers, procurement, banking, payroll, calendar, import, SMS, sync, updates, audit |
-| `src/KaroSmart.Wpf` | `ui/**` (JavaFX) | WPF shell: login, navigation, screens, view models; composition root `AppServices` |
+| `src/KaroSmart.Wpf` | `ui/**` (JavaFX) | WPF shell: login, word-processor-style menu bar + grouped ribbon across the top, status bar, screens and view models; composition root `AppServices` |
 | `tests/KaroSmart.Tests` | `src/test/java/**` (65 test files) | xUnit coverage of crypto, accounting, allocation, fees, vouchers, procurement, banking, calendar, recycle bin, payroll, backup |
 
 ## Ported domain modules
@@ -85,6 +85,11 @@ automatically).
   (VACUUM INTO + integrity check), GitHub release metadata checker (no automatic download).
 - **Reports & backup** — trial balance / cashbook / fee balance / ageing summaries; integrity
   checked backups and admin database reset.
+
+- **Shell UI** — menu bar (File, Master Data, Finance, Operations, Administration) plus a
+  grouped ribbon across the top (Home, People, Fees & Receipts, Money, Buying, School,
+  Insights, Maintenance), dashboard KPI cards, and a status bar; each section opens in the
+  content area below the ribbon.
 
 ## Deferred modules (see `docs/PORTING_NOTES.md`)
 

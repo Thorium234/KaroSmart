@@ -62,8 +62,12 @@ Known limitation: the SQLite file and its backups are plaintext at rest; see
 
 - `App.OnStartup` configures the database, seeds canonical voteheads/statutory defaults, shows
   `LoginWindow`, then `MainWindow`.
-- `MainViewModel.NavItems` drives the sidebar; each item resolves to a `UserControl` whose
-  code-behind constructs its view-model.
+- The shell uses a word-processor-style top plane: a brand bar, a menu bar (File, Master Data,
+  Finance, Operations, Administration) and a grouped ribbon (Home, People, Fees & Receipts,
+  Money, Buying, School, Insights, Maintenance); the status bar sits below the content. Ribbon
+  buttons and menu items carry a `Tag` key handled by `MainWindow.OnNavigate`, which calls
+  `MainViewModel.Navigate(key)`; each key resolves to a `UserControl` whose code-behind
+  constructs its view-model.
 - View-models extend `ViewModelBase` (`INotifyPropertyChanged`) and use `RelayCommand`;
   validation and persistence live in services, not code-behind.
 - Dispatcher unhandled-exception handler surfaces errors without crashing to desktop.

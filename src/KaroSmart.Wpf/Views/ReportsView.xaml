@@ -1,7 +1,10 @@
 <UserControl x:Class="KaroSmart.Wpf.Views.ReportsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="8">
+    <ScrollViewer Padding="0" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="12">
+        <TextBlock Text="Reports" FontSize="18" FontWeight="SemiBold" Foreground="#1F3244" Margin="0,0,0,8" />
+    <Grid Margin="0,0,8,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="2*" />
@@ -16,8 +19,10 @@
             <Button Content="Export CSV" Command="{Binding ExportCommand}" />
         </StackPanel>
 
-        <DataGrid Grid.Row="1" Margin="0,8,0,0" ItemsSource="{Binding Rows}" />
-        <DataGrid Grid.Row="2" Margin="0,8,0,0" ItemsSource="{Binding Balances}" HeadersVisibility="Column" />
+        <DataGrid Grid.Row="1" Margin="0,8,0,0" ItemsSource="{Binding Rows}"  MinHeight="240" />
+        <DataGrid Grid.Row="2" Margin="0,8,0,0" ItemsSource="{Binding Balances}" HeadersVisibility="Column"  MinHeight="240" />
         <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{Binding Status}" />
     </Grid>
+    </StackPanel>
+</ScrollViewer>
 </UserControl>

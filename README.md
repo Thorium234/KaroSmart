@@ -14,7 +14,7 @@ and integrity-checked backups.
 |---|---|---|
 | Windows 10/11 x64 | — | WPF target `net8.0-windows`; the solution cannot build on Linux/macOS |
 | .NET SDK **8.0.x LTS** | https://dotnet.microsoft.com/download/dotnet/8.0 | Install the SDK (not just the Runtime). Verify with `dotnet --version` (prints `8.0.1xx`) |
-| .NET Desktop Runtime 8.0.x (optional) | same page, "Desktop Runtime" | Only needed if running a published `.exe` on a machine without the SDK |
+| .NET Desktop Runtime 8.0.x | same page, "Desktop Runtime" | Not required for the self-contained Windows executable from GitHub Releases |
 | SQLite engine | none — `Microsoft.Data.Sqlite` 8.0.10 | Restored automatically by `dotnet restore`; no separate database server, no Java, no SQL Server |
 
 NuGet packages restored automatically: `Microsoft.Data.Sqlite`, `xunit` 2.9.2,
@@ -39,6 +39,17 @@ Or use the helper scripts:
 .\build.ps1   # restore → build Release → tests → launch
 .\run.ps1     # build (if needed) → launch the WPF app
 ```
+
+To publish a Windows executable, push a semantic version tag such as `v1.0.0`:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+GitHub Actions runs the tests, publishes a self-contained `win-x64` executable, and attaches
+`KaroSmart-win-x64.exe` to the GitHub Release for that tag. Download and run that executable
+on Windows 10/11 x64; the .NET Desktop Runtime is not required.
 
 First launch opens the **Create administrator** screen: choose a username and a password of
 **at least 12 characters**. No default password exists. The database is created under

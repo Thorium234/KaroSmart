@@ -101,13 +101,30 @@ $env:KAROSMART_MASTER_KEY = "a-long-random-secret-passphrase"   # optional, stre
 - **Update check shows "unavailable"** — the machine cannot reach GitHub; the app continues to
   work offline; the check is non-blocking.
 
-## 6. Publishing a self-contained Windows executable (optional)
+## 6. Downloading or publishing a self-contained Windows executable
+
+For a ready-to-run Windows 10/11 x64 executable, download `KaroSmart-win-x64.exe` from the
+latest GitHub Release. It is self-contained and does not require the .NET SDK or Desktop
+Runtime. The app creates its database under `%APPDATA%\KaroSmart\database\` on first launch.
+
+To create a release, push a semantic version tag from the repository root, for example:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The GitHub Actions workflow runs the solution tests first, then publishes the self-contained
+executable and attaches it to the release. Use tags such as `v1.0.0`; prereleases can use
+semantic version suffixes such as `v1.1.0-beta.1`.
+
+To publish locally instead:
 
 ```powershell
 dotnet publish src\KaroSmart.Wpf\Wpf.csproj -c Release -r win-x64 `
-  --self-contained true -p:PublishSingleFile=true
+  --self-contained true -p:PublishSingleFile=true `
+  -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
 The output under `src\KaroSmart.Wpf\bin\Release\net8.0-windows\win-x64\publish\` runs on a
-Windows machine without the SDK. (The Java reference bundled a jpackage installer; an Inno
-Setup/MSIX packaging task for this port is queued in `docs/PORTING_NOTES.md`.)
+Windows machine without the SDK or Desktop Runtime.

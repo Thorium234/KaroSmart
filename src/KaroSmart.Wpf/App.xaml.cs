@@ -9,6 +9,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
         DispatcherUnhandledException += (_, args) =>
         {
             MessageBox.Show(args.Exception.Message, "Unexpected error", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -28,6 +29,7 @@ public partial class App : Application
 
         var main = new MainWindow();
         MainWindow = main;
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
         main.Show();
     }
 

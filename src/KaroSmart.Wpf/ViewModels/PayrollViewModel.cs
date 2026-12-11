@@ -32,9 +32,9 @@ public sealed class PayrollViewModel : ViewModelBase
     public ICommand RefreshCommand { get; }
     public ICommand AddEmployeeCommand { get; }
     public ICommand GenerateCommand { get; }
-    public ICommand ApproveCommand { get; }
-    public ICommand PostCommand { get; }
-    public ICommand ReverseCommand { get; }
+    public RelayCommand ApproveCommand { get; }
+    public RelayCommand PostCommand { get; }
+    public RelayCommand ReverseCommand { get; }
 
     public string EmpNumber { get => _empNumber; set => SetField(ref _empNumber, value); }
     public string EmpName { get => _empName; set => SetField(ref _empName, value); }

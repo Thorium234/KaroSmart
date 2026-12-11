@@ -15,7 +15,7 @@ public sealed class UpdateCheckerService
     private static readonly HttpClient Http = new()
     {
         Timeout = TimeSpan.FromSeconds(8),
-        DefaultRequestHeaders = { UserAgent = { new System.Net.Http.Headers.ProductHeaderValue("KaroSmart", "1.0") } }
+        DefaultRequestHeaders = { UserAgent = { new System.Net.Http.Headers.ProductInfoHeaderValue("KaroSmart", "1.0") } }
     };
 
     public string Current =>

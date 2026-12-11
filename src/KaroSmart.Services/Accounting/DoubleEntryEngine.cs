@@ -29,7 +29,7 @@ public sealed class DoubleEntryEngine
         {
             var tx = new FinancialTransaction
             {
-                Id = transactionId,
+                Id = Guid.NewGuid().ToString("N"),
                 Date = journal.Date,
                 Type = type,
                 AccountType = line.Account,

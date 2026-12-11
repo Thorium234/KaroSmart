@@ -102,7 +102,7 @@ public static class IntegrityKey
 
     private static string Sha256Hex(string payload)
     {
-        using var sha = SHA256.HashData(Encoding.UTF8.GetBytes(payload));
+        var sha = SHA256.HashData(Encoding.UTF8.GetBytes(payload));
         return Convert.ToHexString(sha).ToLowerInvariant();
     }
 

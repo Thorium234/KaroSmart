@@ -10,9 +10,12 @@ if (-not (Test-Path "KaroSmart.sln")) {
 
 Write-Host "Restoring packages..."
 dotnet restore KaroSmart.sln
+if ($LASTEXITCODE -ne 0) { throw "Package restore failed with exit code $LASTEXITCODE." }
 
 Write-Host "Building Debug configuration..."
 dotnet build KaroSmart.sln -c Debug --no-restore
+if ($LASTEXITCODE -ne 0) { throw "Debug build failed with exit code $LASTEXITCODE." }
 
 Write-Host "Launching KaroSmart..."
 dotnet run --project src\KaroSmart.Wpf\Wpf.csproj --no-build
+if ($LASTEXITCODE -ne 0) { throw "WPF application exited with code $LASTEXITCODE." }

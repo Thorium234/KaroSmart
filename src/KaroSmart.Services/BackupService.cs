@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using KaroSmart.Core.Models;
 using KaroSmart.Data.Repositories;
 using Microsoft.Data.Sqlite;

@@ -145,6 +145,6 @@ public sealed class VoucherService
     };
 
     private PaymentVoucher Find(string id) =>
-        _repo.Vouchers().FirstOrDefault(v => v.Id == id) ??
+        _repo.ListVouchers().FirstOrDefault(v => v.Id == id) ??
         throw new InvalidOperationException("Voucher not found.");
 }

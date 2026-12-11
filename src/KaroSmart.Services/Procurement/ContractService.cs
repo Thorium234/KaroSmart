@@ -22,7 +22,7 @@ public sealed class ContractService
     public Contract CreateFromAward(TenderAward award, string title, DateOnly start, DateOnly end, decimal amount)
     {
         RoleGuard.RequireFinanceAdmin();
-        var seq = _repo.List().Count + 1;
+        var seq = _repo.ListAll().Count + 1;
         var supplierName = _tenders.ListBids(award.TenderId).FirstOrDefault(b => b.Id == award.BidId)?.SupplierName ?? "";
         var contract = new Contract
         {
@@ -61,6 +61,6 @@ public sealed class ContractService
     }
 
     private Contract Find(string id) =>
-        _repo.List().FirstOrDefault(c => c.Id == id) ??
+        _repo.ListAll().FirstOrDefault(c => c.Id == id) ??
         throw new InvalidOperationException("Contract not found.");
 }

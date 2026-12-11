@@ -110,24 +110,24 @@ public sealed class PayrollRepository
         cmd.CommandText = "SELECT id, month, year, status, gross, total_paye, total_nssf, total_shif, total_ahl, net, posted_by, posted_at " +
                           "FROM payroll_runs WHERE id = $id;";
         cmd.Parameters.AddWithValue("$id", id);
-        using (var reader = cmd.ExecuteReader())
+        using (var runReader = cmd.ExecuteReader())
         {
-            if (reader.Read())
+            if (runReader.Read())
             {
                 run = new PayrollRun
                 {
-                    Id = reader.GetString(0),
-                    Month = reader.GetInt32(1),
-                    Year = reader.GetInt32(2),
-                    Status = reader.GetString(3),
-                    Gross = Database.ParseDecimal(reader[4]),
-                    TotalPaye = Database.ParseDecimal(reader[5]),
-                    TotalNssf = Database.ParseDecimal(reader[6]),
-                    TotalShif = Database.ParseDecimal(reader[7]),
-                    TotalAhl = Database.ParseDecimal(reader[8]),
-                    Net = Database.ParseDecimal(reader[9]),
-                    PostedBy = reader.IsDBNull(10) ? null : reader.GetString(10),
-                    PostedAt = reader.IsDBNull(11) ? null : DateTimeOffset.TryParse(reader.GetString(11), out var dt) ? dt : null
+                    Id = runReader.GetString(0),
+                    Month = runReader.GetInt32(1),
+                    Year = runReader.GetInt32(2),
+                    Status = runReader.GetString(3),
+                    Gross = Database.ParseDecimal(runReader[4]),
+                    TotalPaye = Database.ParseDecimal(runReader[5]),
+                    TotalNssf = Database.ParseDecimal(runReader[6]),
+                    TotalShif = Database.ParseDecimal(runReader[7]),
+                    TotalAhl = Database.ParseDecimal(runReader[8]),
+                    Net = Database.ParseDecimal(runReader[9]),
+                    PostedBy = runReader.IsDBNull(10) ? null : runReader.GetString(10),
+                    PostedAt = runReader.IsDBNull(11) ? null : DateTimeOffset.TryParse(runReader.GetString(11), out var dt) ? dt : null
                 };
             }
         }

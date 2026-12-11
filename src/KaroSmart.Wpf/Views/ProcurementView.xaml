@@ -41,7 +41,7 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="Tenders & Bids">
+            <TabItem Header="Tenders &amp; Bids">
                 <Grid Margin="6">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />

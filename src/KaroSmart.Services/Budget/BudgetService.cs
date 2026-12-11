@@ -1,6 +1,8 @@
+using System.Globalization;
 using KaroSmart.Core.Models;
 using KaroSmart.Data;
 using Microsoft.Data.Sqlite;
+using BudgetModel = KaroSmart.Core.Models.Budget;
 
 namespace KaroSmart.Services.Budget;
 
@@ -22,7 +24,7 @@ public sealed class BudgetService
             cmd.Parameters.AddWithValue("$id", $"{voteheadCode}|{period}");
             cmd.Parameters.AddWithValue("$code", voteheadCode);
             cmd.Parameters.AddWithValue("$period", period);
-            cmd.Parameters.AddWithValue("$allocated", Database.Decimal(allocated));
+            cmd.Parameters.AddWithValue("$allocated", allocated.ToString(CultureInfo.InvariantCulture));
             cmd.ExecuteNonQuery();
         });
     }
@@ -41,25 +43,25 @@ public sealed class BudgetService
             cmd.Parameters.AddWithValue("$id", $"{voteheadCode}|{period}");
             cmd.Parameters.AddWithValue("$code", voteheadCode);
             cmd.Parameters.AddWithValue("$period", period);
-            cmd.Parameters.AddWithValue("$actual", Database.Decimal(actualDelta));
+            cmd.Parameters.AddWithValue("$actual", actualDelta.ToString(CultureInfo.InvariantCulture));
             cmd.ExecuteNonQuery();
         });
     }
 
-    public List<Budget> List() => Database.Instance.Read(conn =>
+    public List<BudgetModel> List() => Database.Instance.Read(conn =>
     {
-        var list = new List<Budget>();
+        var list = new List<BudgetModel>();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT id, votehead_code, period, allocated, actual FROM budgets ORDER BY period DESC, votehead_code;";
         using var r = cmd.ExecuteReader();
         while (r.Read())
-            list.Add(new Budget
+            list.Add(new BudgetModel
             {
                 Id = r.GetString(0),
                 VoteheadCode = r.GetString(1),
                 Period = r.GetString(2),
-                Allocated = Database.ParseDecimal(r[3]),
-                Actual = Database.ParseDecimal(r[4])
+                Allocated = Convert.ToDecimal(r[3], CultureInfo.InvariantCulture),
+                Actual = Convert.ToDecimal(r[4], CultureInfo.InvariantCulture)
             });
         return list;
     });

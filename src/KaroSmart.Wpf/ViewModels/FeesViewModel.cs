@@ -28,9 +28,9 @@ public sealed class FeesViewModel : ViewModelBase
     public ObservableCollection<FeeStructure> Structures { get; }
     public ObservableCollection<Student> Arrears { get; }
     public ICommand LoadCommand { get; }
-    public ICommand AddItemCommand { get; }
+    public RelayCommand AddItemCommand { get; }
     public ICommand SaveCommand { get; }
-    public ICommand DeleteCommand { get; }
+    public RelayCommand DeleteCommand { get; }
 
     public string StructureName { get => _structureName; set => SetField(ref _structureName, value); }
     public string AcademicYear { get => _academicYear; set => SetField(ref _academicYear, value); }

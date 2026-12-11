@@ -25,7 +25,7 @@ public sealed class AuthService
     {
         using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
         rng.GetBytes(DummySalt);
-        DummyHash = new PasswordHasher().Hash("static-timing-placeholder-password", DummySalt, PasswordHasher.DefaultIterations);
+        DummyHash = new PasswordHasher().Hash("static-timing-placeholder-password".ToCharArray(), DummySalt, PasswordHasher.DefaultIterations);
     }
 
     public AuthService(UserAccountRepository users, AuditRepository audit)
